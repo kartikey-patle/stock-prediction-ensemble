@@ -1,0 +1,29 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Secrets
+.env
+*.pem
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Generated outputs
+ensemble_out/
+runs/
+
+# Model files
+*.h5
+*.keras
+*.pkl
+*.joblib
+
+# System files
+.DS_Store
+Thumbs.db
