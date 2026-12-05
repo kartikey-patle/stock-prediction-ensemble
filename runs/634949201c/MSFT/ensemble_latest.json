@@ -1,0 +1,112 @@
+{
+  "target": "MSFT",
+  "synthetic": false,
+  "time": "2026-12-04T15:19:31",
+  "votes": [
+    {
+      "name": "LSTM",
+      "vote": 0,
+      "prob_up": 0.5,
+      "hit_rate": null,
+      "n_obs": 0,
+      "detail": "",
+      "ok": false,
+      "error": "ImportError: DLL load failed while importing _proto_comparators: An Application Control policy has bloc"
+    },
+    {
+      "name": "Pairs Trading",
+      "vote": 0,
+      "prob_up": 0.5,
+      "hit_rate": null,
+      "n_obs": 0,
+      "detail": "abstains: no cointegrated partner for target",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "name": "TS Momentum",
+      "vote": -1,
+      "prob_up": 0.4,
+      "hit_rate": 0.525027808676307,
+      "n_obs": 899,
+      "detail": "12m trailing return -3.9%",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "name": "Vol-Adj Momentum",
+      "vote": -1,
+      "prob_up": 0.4,
+      "hit_rate": 0.5207496653279786,
+      "n_obs": 747,
+      "detail": "composite risk-adj score -0.93",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "name": "Trade Flow",
+      "vote": -1,
+      "prob_up": 0.4,
+      "hit_rate": 0.5023364485981309,
+      "n_obs": 428,
+      "detail": "Chaikin Money Flow -0.295",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "name": "Random Forest",
+      "vote": 1,
+      "prob_up": 0.5589641601990804,
+      "hit_rate": 0.5018587360594795,
+      "n_obs": 269,
+      "detail": "as_of 2026-12-03",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "name": "XGBoost",
+      "vote": 0,
+      "prob_up": 0.5367416143417358,
+      "hit_rate": 1.0,
+      "n_obs": 1,
+      "detail": "as_of 2026-12-03",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "name": "Transformer",
+      "vote": 0,
+      "prob_up": 0.5,
+      "hit_rate": null,
+      "n_obs": 0,
+      "detail": "",
+      "ok": false,
+      "error": "ValueError: The proto value '3' is already registered."
+    }
+  ],
+  "result": {
+    "n_voting": 6,
+    "equal_weight": {
+      "net": -0.333,
+      "signal": "SELL",
+      "buy": 1,
+      "hold": 2,
+      "sell": 3
+    },
+    "validated_weight": {
+      "net": -0.333,
+      "signal": "SELL",
+      "weights": {
+        "Pairs Trading": 0.167,
+        "TS Momentum": 0.167,
+        "Vol-Adj Momentum": 0.167,
+        "Trade Flow": 0.167,
+        "Random Forest": 0.167,
+        "XGBoost": 0.167
+      },
+      "note": "no bot showed statistically significant out-of-sample edge; weights fell back to equal"
+    },
+    "soft_prob_up": 0.466,
+    "agree": true
+  }
+}

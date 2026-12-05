@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bot Ensemble Dashboard</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--buy:#059669;--sell:#dc2626;--hold:#d97706;--acc:#2563eb;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--ink:#e6edf3;--mute:#8b949e;--line:#30363d;--buy:#3fb950;--sell:#f85149;--hold:#d29922;--acc:#58a6ff;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:18px 24px;border-bottom:1px solid var(--line);background:var(--card)}header h1{margin:0;font-size:18px}header p{margin:2px 0 0;color:var(--mute);font-size:13px}
+main{display:grid;grid-template-columns:320px 1fr;gap:20px;padding:20px 24px;max-width:1200px;margin:0 auto}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 12px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+input[type=text],input[type=number]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.bots{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}.bots label,.chk{display:flex;gap:6px;align-items:center;margin:2px 0;color:var(--ink);font-size:13px}
+button{width:100%;margin-top:14px;padding:10px;border:0;border-radius:8px;background:var(--acc);color:#fff;font:600 14px inherit;cursor:pointer}button:disabled{opacity:.5;cursor:wait}
+.verdict{display:flex;align-items:center;gap:20px;flex-wrap:wrap}.sig{font-size:44px;font-weight:700;line-height:1}
+.BUY{color:var(--buy)}.SELL{color:var(--sell)}.HOLD{color:var(--hold)}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;border:1px solid var(--line);color:var(--mute)}
+.gauge{position:relative;height:10px;border-radius:99px;background:linear-gradient(90deg,var(--sell),var(--hold) 50%,var(--buy));margin:22px 0 6px}
+.gauge i{position:absolute;top:-5px;width:4px;height:20px;background:var(--ink);border-radius:2px;transform:translateX(-2px)}
+.gauge b{position:absolute;top:-2px;width:1px;height:14px;background:var(--card)}
+.tally{display:flex;gap:10px;margin-top:8px}.tally span{flex:1;text-align:center;padding:8px;border-radius:8px;background:var(--bg);font-size:13px}.tally strong{display:block;font-size:20px}
+table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;color:var(--mute);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line)}td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.chip{font-weight:700;padding:2px 8px;border-radius:6px;background:var(--bg)}.bar{height:6px;border-radius:3px;background:var(--line);min-width:60px}.bar i{display:block;height:100%;border-radius:3px;background:var(--acc)}
+.off{opacity:.55}.mute{color:var(--mute)}.err{color:var(--sell)}
+pre{background:var(--bg);padding:10px;border-radius:8px;max-height:200px;overflow:auto;font-size:12px;margin:8px 0 0}
+.hist div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}
+.pick{display:inline-block;margin:6px 4px 0 0;padding:2px 9px;border:1px solid var(--line);border-radius:99px;font-size:12px;cursor:pointer}.pick:hover{border-color:var(--acc)}.tablewrap{overflow-x:auto}.note{font-size:12px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header><h1>Bot Ensemble Dashboard</h1><p>Voting classifier over 8 trading bots: LSTM, Pairs, Momentum, Vol-Adj Momentum, Trade Flow, Random Forest, XGBoost, Transformer</p></header>
+<main>
+<aside>
+  <div class="card">
+    <h2>Run ensemble</h2>
+    <label for="target">Stocks to predict (1 to 10, any ticker)</label><input type="text" id="target" value="AAPL" placeholder="e.g. AAPL TSLA NVDA"><div id="chips"></div>
+    <label for="context">Extra context tickers (optional)</label><input type="text" id="context" value="MSFT GOOGL SPY">
+    <label for="start">History start</label><input type="text" id="start" value="2015-01-01">
+    <label for="cons">Consensus threshold (net vote needed)</label><input type="number" id="cons" value="0.25" step="0.05" min="0.05" max="1">
+    <label>Bots to include</label><div class="bots" id="bots"></div>
+    <label class="chk" style="margin-top:12px"><input type="checkbox" id="syn"> Synthetic data (pipeline test only)</label>
+    <button id="go">Run ensemble</button>
+    <p class="note" id="hint">Deep-learning bots can take several minutes per stock.</p>
+  </div>
+  <div class="card hist"><h2>History</h2><div id="hist" class="mute">No runs yet</div></div>
+</aside>
+<section>
+  <div id="empty" class="card mute">Pick a ticker and press Run ensemble. Results appear here.</div>
+  <div id="out" hidden>
+    <div class="card" id="multi" hidden><h2>All stocks (click a row for detail)</h2><div class="tablewrap"><table id="msum"></table></div></div>
+    <div class="card">
+      <h2 id="title">Result</h2>
+      <div class="verdict"><div><div class="sig" id="sig"></div><span class="badge" id="agree"></span></div>
+        <div style="flex:1;min-width:220px"><div class="mute" style="font-size:13px">Soft vote: probability price goes up</div>
+          <div class="gauge"><b style="left:45%"></b><b style="left:55%"></b><i id="pin"></i></div>
+          <div class="note" id="pnum"></div></div></div>
+      <div class="tally" id="tally"></div>
+      <p class="note" id="wnote"></p>
+    </div>
+    <div class="card"><h2>Individual bot votes</h2><div class="tablewrap"><table id="tbl"></table></div></div>
+    <div class="card"><details><summary class="mute">Run log</summary><pre id="log"></pre></details></div>
+  </div>
+  <p class="note">Educational tool, not financial advice. Hit-rates are backtests on past data; no costs or slippage are modeled. Bots share similar inputs, so their votes are not fully independent.</p>
+</section>
+</main>
+<script>
+const BOTS={lstm:"LSTM",pairs:"Pairs",momentum:"Momentum",volmom:"Vol-Adj Mom.",flow:"Trade Flow",rf:"Random Forest",xgb:"XGBoost",transformer:"Transformer"};
+const $=id=>document.getElementById(id), LAB={1:"BUY",0:"HOLD","-1":"SELL"};
+$("bots").innerHTML=Object.entries(BOTS).map(([k,v])=>`<label><input type="checkbox" value="${k}" checked> ${v}</label>`).join("");
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let hist=[];try{hist=JSON.parse(localStorage.getItem("ens_hist")||"[]")}catch(e){}
+
+function render(d,log){
+  const r=d.result,vw=r.validated_weight,eq=r.equal_weight;
+  $("empty").hidden=true;$("out").hidden=false;
+  $("title").textContent=`${d.target} next-session call${d.synthetic?" (SYNTHETIC DATA)":""}`;
+  $("sig").textContent=vw.signal;$("sig").className="sig "+vw.signal;
+  $("agree").textContent=r.agree?"both voting methods agree":"methods disagree: low conviction";
+  $("pin").style.left=(r.soft_prob_up*100)+"%";
+  $("pnum").textContent=`P(up) = ${(r.soft_prob_up*100).toFixed(1)}%  |  BUY zone above 55%, SELL zone below 45%`;
+  $("tally").innerHTML=[["BUY",eq.buy],["HOLD",eq.hold],["SELL",eq.sell]].map(([k,n])=>`<span class="${k}"><strong>${n}</strong>${k}</span>`).join("");
+  $("wnote").textContent=vw.note||"Weights come from each bots statistically significant out-of-sample edge.";
+  const W=vw.weights||{};
+  $("tbl").innerHTML="<tr><th>Bot</th><th>Vote</th><th>P(up)</th><th>Hit-rate (n)</th><th>Weight</th><th>Detail</th></tr>"+d.votes.map(v=>{
+    if(!v.ok)return `<tr class="off"><td>${esc(v.name)}</td><td colspan="4" class="err">Excluded</td><td class="note">${esc(v.error)}</td></tr>`;
+    const hr=v.hit_rate==null?"n/a":`${(v.hit_rate*100).toFixed(1)}% (${v.n_obs})`,w=W[v.name]||0,s=LAB[v.vote];
+    return `<tr><td>${esc(v.name)}</td><td><span class="chip ${s}">${s}</span></td><td>${v.prob_up.toFixed(3)}</td><td>${hr}</td>
+    <td><div class="bar"><i style="width:${w*100}%"></i></div></td><td class="note">${esc(v.detail)}</td></tr>`}).join("");
+  $("log").textContent=(log||[]).join("\n");
+}
+function saveHist(d){hist=[d,...hist].slice(0,15);try{localStorage.setItem("ens_hist",JSON.stringify(hist))}catch(e){}drawHist()}
+function drawHist(){
+  if(!hist.length)return;
+  $("hist").className="";$("hist").innerHTML=hist.map((h,i)=>`<div data-i="${i}"><span>${esc(h.target)}${h.synthetic?" (syn)":""} <span class="mute">${esc(h.time.slice(0,16).replace("T"," "))}</span></span><b class="${h.result.validated_weight.signal}">${h.result.validated_weight.signal}</b></div>`).join("");
+  document.querySelectorAll("#hist div").forEach(el=>el.onclick=()=>{$("multi").hidden=true;render(hist[el.dataset.i],[])});
+}
+async function run(){
+  const skip=[...document.querySelectorAll("#bots input:not(:checked)")].map(e=>e.value);
+  const body={targets:$("target").value.split(/[\s,]+/).filter(Boolean),context:$("context").value.split(/[\s,]+/).filter(Boolean),start:$("start").value,
+    synthetic:$("syn").checked,skip,consensus:parseFloat($("cons").value)||0.25};
+  if(!body.targets.length){$("hint").innerHTML='<span class="err">Enter at least one stock ticker</span>';return}
+  $("go").disabled=true;$("hint").textContent="Starting...";
+  try{
+    const res=await fetch("/api/run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    if(!res.ok)throw new Error((await res.json()).detail||"Request failed");
+    const {job_id}=await res.json();
+    while(true){
+      await new Promise(r=>setTimeout(r,1500));
+      const j=await (await fetch("/api/job/"+job_id)).json();
+      $("hint").textContent=j.status==="running"||j.status==="queued"?(j.log.slice(-1)[0]||"Working...").trim():"";
+      if(j.status==="done"){showJob(j);break}
+      
+    }
+  }catch(e){$("hint").innerHTML=`<span class="err">${esc(e.message)}</span>`}
+  $("go").disabled=false;
+}
+const POP=["AAPL","MSFT","GOOGL","AMZN","NVDA","TSLA","META","JPM"];
+$("chips").innerHTML=POP.map(t=>`<span class="pick" data-t="${t}">${t}</span>`).join("");
+$("chips").onclick=e=>{const t=e.target.dataset.t;if(!t)return;const cur=$("target").value.split(/[\s,]+/).filter(Boolean);
+  $("target").value=(cur.includes(t)?cur.filter(x=>x!==t):[...cur,t]).join(" ")};
+function showJob(j){
+  const res=j.results||{},ok=Object.entries(res).filter(([,v])=>v.result),bad=Object.entries(res).filter(([,v])=>!v.result);
+  ok.forEach(([,v])=>saveHist(v));
+  $("hint").innerHTML=bad.map(([t,v])=>`<span class="err">${esc(t)}: ${esc(v.error)}</span>`).join("<br>");
+  if(!ok.length)return;
+  render(ok[0][1],j.log);
+  $("multi").hidden=ok.length<2;
+  $("msum").innerHTML="<tr><th>Stock</th><th>Call</th><th>P(up)</th><th>Methods</th></tr>"+ok.map(([t,v])=>{const s=v.result.validated_weight.signal;
+    return `<tr data-t="${esc(t)}" style="cursor:pointer"><td><b>${esc(t)}</b></td><td><span class="chip ${s}">${s}</span></td><td>${(v.result.soft_prob_up*100).toFixed(1)}%</td><td class="note">${v.result.agree?"agree":"disagree"}</td></tr>`}).join("");
+  document.querySelectorAll("#msum tr[data-t]").forEach(tr=>tr.onclick=()=>render(res[tr.dataset.t],j.log));
+}
+$("go").onclick=run;drawHist();
+</script>
+</body>
+</html>

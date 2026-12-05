@@ -1,0 +1,34 @@
+{
+  "feature_cols": [
+    "tgt_ret1",
+    "tgt_ret5",
+    "tgt_ma10_ratio",
+    "tgt_ma30_ratio",
+    "tgt_vol10",
+    "tgt_rsi14",
+    "tgt_vol_chg",
+    "GOOGL_ret1",
+    "GOOGL_ret5",
+    "GOOGL_ma10_ratio",
+    "GOOGL_ma30_ratio",
+    "GOOGL_vol10",
+    "GOOGL_rsi14",
+    "GOOGL_vol_chg",
+    "SPY_ret1",
+    "SPY_ret5",
+    "SPY_ma10_ratio",
+    "SPY_ma30_ratio",
+    "SPY_vol10",
+    "SPY_rsi14",
+    "SPY_vol_chg"
+  ],
+  "target": "MSFT",
+  "context": [
+    "GOOGL",
+    "SPY"
+  ],
+  "lookback": 30,
+  "horizon": 1,
+  "buy_threshold": 0.55,
+  "sell_threshold": 0.45
+}

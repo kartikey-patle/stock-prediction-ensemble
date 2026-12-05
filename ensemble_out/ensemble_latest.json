@@ -1,0 +1,112 @@
+{
+  "target": "AAPL",
+  "synthetic": false,
+  "time": "2026-12-04T15:18:11",
+  "votes": [
+    {
+      "name": "LSTM",
+      "vote": 0,
+      "prob_up": 0.5,
+      "hit_rate": null,
+      "n_obs": 0,
+      "detail": "",
+      "ok": false,
+      "error": "ImportError: DLL load failed while importing _pywrap_traceme: An Application Control policy has blocked"
+    },
+    {
+      "name": "Pairs Trading",
+      "vote": 0,
+      "prob_up": 0.5,
+      "hit_rate": null,
+      "n_obs": 0,
+      "detail": "abstains: no cointegrated partner for target",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "name": "TS Momentum",
+      "vote": 1,
+      "prob_up": 0.6,
+      "hit_rate": 0.5306577480490524,
+      "n_obs": 897,
+      "detail": "12m trailing return +21.6%",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "name": "Vol-Adj Momentum",
+      "vote": 1,
+      "prob_up": 0.6,
+      "hit_rate": 0.5083226632522407,
+      "n_obs": 781,
+      "detail": "composite risk-adj score +1.28",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "name": "Trade Flow",
+      "vote": 0,
+      "prob_up": 0.5,
+      "hit_rate": 0.4708860759493671,
+      "n_obs": 395,
+      "detail": "Chaikin Money Flow -0.103",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "name": "Random Forest",
+      "vote": 0,
+      "prob_up": 0.5304047076352428,
+      "hit_rate": 0.49166666666666664,
+      "n_obs": 120,
+      "detail": "as_of 2026-12-03",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "name": "XGBoost",
+      "vote": 0,
+      "prob_up": 0.5287559032440186,
+      "hit_rate": null,
+      "n_obs": 0,
+      "detail": "as_of 2026-12-03",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "name": "Transformer",
+      "vote": 0,
+      "prob_up": 0.5,
+      "hit_rate": null,
+      "n_obs": 0,
+      "detail": "",
+      "ok": false,
+      "error": "ImportError: DLL load failed while importing flags_pybind: An Application Control policy has blocked th"
+    }
+  ],
+  "result": {
+    "n_voting": 6,
+    "equal_weight": {
+      "net": 0.333,
+      "signal": "BUY",
+      "buy": 2,
+      "hold": 4,
+      "sell": 0
+    },
+    "validated_weight": {
+      "net": 1.0,
+      "signal": "BUY",
+      "weights": {
+        "Pairs Trading": 0.0,
+        "TS Momentum": 1.0,
+        "Vol-Adj Momentum": 0.0,
+        "Trade Flow": 0.0,
+        "Random Forest": 0.0,
+        "XGBoost": 0.0
+      },
+      "note": ""
+    },
+    "soft_prob_up": 0.6,
+    "agree": true
+  }
+}

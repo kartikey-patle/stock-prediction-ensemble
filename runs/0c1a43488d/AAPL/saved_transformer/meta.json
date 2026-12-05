@@ -1,0 +1,60 @@
+{
+  "feature_cols": [
+    "tgt_ret1",
+    "tgt_ret5",
+    "tgt_ma10_ratio",
+    "tgt_ma30_ratio",
+    "tgt_vol10",
+    "tgt_rsi14",
+    "tgt_vol_chg",
+    "MSFT_ret1",
+    "MSFT_ret5",
+    "MSFT_ma10_ratio",
+    "MSFT_ma30_ratio",
+    "MSFT_vol10",
+    "MSFT_rsi14",
+    "MSFT_vol_chg",
+    "GOOGL_ret1",
+    "GOOGL_ret5",
+    "GOOGL_ma10_ratio",
+    "GOOGL_ma30_ratio",
+    "GOOGL_vol10",
+    "GOOGL_rsi14",
+    "GOOGL_vol_chg",
+    "SPY_ret1",
+    "SPY_ret5",
+    "SPY_ma10_ratio",
+    "SPY_ma30_ratio",
+    "SPY_vol10",
+    "SPY_rsi14",
+    "SPY_vol_chg"
+  ],
+  "target": "AAPL",
+  "context": [
+    "MSFT",
+    "GOOGL",
+    "SPY"
+  ],
+  "horizon": 1,
+  "lookback": 30,
+  "buy_threshold": 0.55,
+  "sell_threshold": 0.45,
+  "d_model": 32,
+  "num_heads": 4,
+  "ff_dim": 64,
+  "num_blocks": 2,
+  "dropout": 0.2,
+  "cv_results": {
+    "mean_acc": 0.4588744588744589,
+    "std_acc": 0.016197651024995423,
+    "mean_auc": 0.4955206888957133,
+    "std_auc": 0.039216869294704214
+  },
+  "test_metrics": {
+    "test_accuracy": 0.53125,
+    "test_auc": 0.5438423645320196,
+    "backtest_strategy_return": 0.10504667905986742,
+    "backtest_buyhold_return": 0.1304616210917513,
+    "epochs_run": 42
+  }
+}
